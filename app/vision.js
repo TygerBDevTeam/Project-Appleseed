@@ -179,6 +179,8 @@
     if (changes.hp != null || foundHP) {
       const pos = (a,b) => positions.find(p => p.x > a && p.x < b && p.y < .076);
       const gold = pos(.19,.246), floor = pos(.392,.526);
+      const deck = positions.find(p=>p.x>.921&&p.x<.966&&p.y>.025&&p.y<.085&&p.n>0&&p.n<=200);
+      if (deck) changes.deckSize=deck.n;
       if (gold) changes.gold = gold.n;
       if (floor && floor.n > 0 && floor.n < 150) changes.floor = floor.n;
     }
@@ -211,6 +213,41 @@
     return valueByVotes(candidates.filter(c=>c.dy-closest<.04).map(c=>c.price));
   }
 
+  // Use headings first, then the arrangement of prices and cards. A card
+  // description mentioning "shop", "turn" or "deck" is insufficient on its own.
+  function scene(raw,rows,passes) {
+    const text=raw.toLowerCase();
+    const heading=pattern=>text.split('\n').some(line=>pattern.test(line.trim()));
+    if (/\b(?:map legend|current location|choose a path|travel to)\b/.test(text) ||
+        (/\b(?:map|legend)\b/.test(text) && /\b(?:treasure|elite|merchant|rest site)\b/.test(text))) return 'route';
+    if (/\b(?:card removal service|leave shop|for sale)\b/.test(text) || heading(/^merchant$/)) return 'shop';
+    if (/\b(?:choose|pick|select)\s+(?:a|one|1)\s+card\s+to\s+(?:upgrade|transform|remove|enchant)\b/.test(text)) return 'event';
+    if (/\b(?:choose|pick|select)\s+(?:a|one|1)\s+card\b|\bcard rewards?\b/.test(text)) return 'reward';
+    if (/\b(?:end\s*turn|enemy turn|player turn)\b/.test(text) || heading(/^turn\s+\d+$/)) return 'combat';
+    if (/\b(?:your deck|view deck|deck viewer|sort by|sort cards|show upgrades)\b/.test(text)) return 'deck';
+    if (/\b(?:rest site|campfire)\b/.test(text) || (/\brest\b/.test(text) && /\b(?:smith|upgrade)\b/.test(text))) return 'camp';
+    if (/\[leave\]/.test(text) || (text.match(/\[[^\]\n]{2,30}\]/g)||[]).length>=2) return 'event';
+    const cards=rows.flat().filter(c=>c.score>=.86 || c.votes.length>1);
+    if (cards.filter(c=>findPrice(c,passes)!=null).length>=2) return 'shop';
+    if (passes.some(p=>getHud(p).hp!=null) && passes.filter(p=>energy(p)!=null).length>=2) return 'combat';
+    if (cards.length>=2 && cards.every(c=>c.y>.70)) return 'combat';
+    if (cards.length>=5 && (rows.filter(row=>row.length>=2).length>=2 ||
+        new Set(cards.map(c=>c.title)).size<cards.length)) return 'deck';
+    if (cards.length>=2 && rows.some(row=>row.length>=2 && row[0].y<.7)) return 'reward';
+    return 'unknown';
+  }
+
+  // Only the energy orb uses this left-hand location and a small denominator.
+  // Bonus energy can legitimately exceed the nominal turn maximum.
+  function energy(pass) {
+    const region=pass.words.filter(w=>center(w)/pass.width>.04 && center(w)/pass.width<.14 &&
+      middle(w)/pass.height>.73 && middle(w)/pass.height<.90);
+    for (const line of linesOf(region)) {
+      const pair=line.map(w=>w.text).join('').match(/^(\d{1,2})\/([1-9])$/);
+      if (pair) return +pair[1];
+    }
+  }
+
   function analyze(passes, run, pack, mode='reward', lookup=indexCards(run,pack,mode)) {
     const raw = [...new Set(passes.flatMap(pass => linesOf(pass.words).map(line => line.map(w=>w.text).join(' '))))].join('\n');
     // A threshold that preserves white floor digits can erase the red HP text.
@@ -221,6 +258,8 @@
       const value = valueByVotes(hud.map(h => h[field]));
       if (value != null) changes[field] = value;
     }
+    const deckCount=valueByVotes(hud.map(h=>h.deckSize));
+    if(deckCount!=null&&hud.filter(h=>h.deckSize===deckCount).length>=2)changes.deckSize=deckCount;
     if (changes.hp > changes.maxHp) {delete changes.hp; delete changes.maxHp;}
     const hits = passes.flatMap((p,i)=>readCandidates(p,lookup,mode,i)).sort((a,b)=>b.score-a.score);
     const spots = [];
@@ -238,20 +277,29 @@
       if (!row) rows.push(row=[]);
       row.push(hit);
     }
+    const auto=mode==='auto';
+    if (auto) mode=scene(raw,rows,passes);
     const rowConfidence = row => row.reduce((n,h) => n + h.score + Math.min(h.votes.length-1,2)*.08,0);
     const best = rows.slice().sort((a,b)=>rowConfidence(b)-rowConfidence(a))[0] || [];
     const selected = [];
     for (const row of rows) {
       if (mode === 'reward' && best.length > 1 && row !== best && Math.abs(row[0].y-best[0].y) > .075) continue;
       for (const h of row.sort((a,b)=>a.x-b.x)) {
+        if (mode==='combat' && h.y<.65) continue;
+        if (mode==='reward' && (h.y>.75 || (h.y<.08 && h.x>.9))) continue;
         if (h.score < .86 && h.votes.length < 2 && row.length < 2) continue;
         if (mode === 'reward' && selected.some(s=>s.title===h.title)) continue;
         selected.push(h);
       }
     }
+    if (mode==='combat') {
+      selected.sort((a,b)=>a.x-b.x);
+      const current=valueByVotes(passes.map(energy));
+      if (current!=null) changes.energy=current;
+    }
     const label = s => s.title+(s.upgraded ? '+' : '');
     const prices = selected.map(h => mode === 'shop' ? findPrice(h,passes) : null);
-    return {cards:selected.map(label), prices, changes,raw,
+    return {cards:selected.map(label), prices, changes,raw, ...(auto?{detected:mode}:{}),
       uncertain:selected.filter(h=>h.score<1).map(label)};
   }
 
@@ -341,7 +389,7 @@
     const original=ctx.getImageData(0,0,width,height);
     const passes=[], lookup=indexCards(run,pack,mode);
     let result;
-    const count=mode==='shop' ? 5 : 4;
+    const count=mode==='shop' || mode==='auto' ? 5 : 4;
     for(let i=0;i<count;i++) {
       tell(['Reading card names…','Checking outlined letters…','Checking low contrast text…','Matching names to this patch…','Checking small price tags…'][i]);
       enhance(original,ctx,i);
@@ -357,7 +405,8 @@
     return result;
   }
 
-  const api={read,analyze};
+  const classify=(passes,run,pack)=>analyze(passes,run,pack,'auto').detected;
+  const api={read,analyze,classify};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Vision=api;
 })(globalThis);

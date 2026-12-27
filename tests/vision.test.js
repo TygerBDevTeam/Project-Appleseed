@@ -111,3 +111,12 @@ test('invalid pasted input is rejected before decoding or requesting OCR',async(
   await assert.rejects(Vision.read({type:'image/svg+xml'},run,pack),/PNG/);
   await assert.rejects(Vision.read({type:'image/png',size:36*1024*1024},run,pack),/35 MB/);
 });
+
+test('deck count requires a recognized HUD and corroboration across passes',()=>{
+ const hud=frame(word('77/80',90,10,1,50),word('11',934,22,2,18,15));
+ assert.equal(scan([hud,hud],'auto').changes.deckSize,11);
+ assert.equal(scan([hud],'auto').changes.deckSize,undefined);
+ const other=frame(word('11',934,22,2,18,15));
+ assert.equal(scan([other,other],'auto').changes.deckSize,undefined)
+});
+

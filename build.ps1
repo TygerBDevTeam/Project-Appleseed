@@ -27,7 +27,7 @@ try {
         '/r:System.Runtime.InteropServices.WindowsRuntime.dll',
         '/r:System.Drawing.dll','/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll'
     )
-    foreach ($name in 'index.html','style.css','app.js','engine.js','vision.js') {
+    foreach ($name in 'index.html','style.css','app.js','engine.js','vision.js','snapshot.js','icons.js') {
         $file = (Get-Item -LiteralPath (Join-Path $Assets $name)).FullName
         $parameters += "/resource:$file,$name"
     }

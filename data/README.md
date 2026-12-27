@@ -10,6 +10,8 @@ The pack stores names, numeric facts and normalized mechanical tags. It does not
 - [STS2 Info Hub cards](https://wiz.jock.pl/sts2/cards/), [relics](https://wiz.jock.pl/sts2/relics/) and [potions](https://wiz.jock.pl/sts2/potions/)
 - [Character and Ascension reference](https://teemo.dev/game-design/slay-the-spire-2/wiki/characters/), [Fool card reference](https://mgn.gg/slaythespire2/fool-cards) and [starter decks](https://mgn.gg/slaythespire2/the-fool)
 
+The visual scanner in `app/icons.js` uses color and shape fingerprints for a subset of inventory icons. Reference sources include Wanwiki [relics](https://spire2.wanwiki.com/en/relics) and [potions](https://spire2.wanwiki.com/en/potions), the [All Things How potion guide](https://allthings.how/every-potion-in-slay-the-spire-2-and-what-it-does/) and the Acer Corner guide to non-class-specific relics. Changes to these fingerprints require an app release.
+
 Base mechanics and tags support comparison. They are not a complete game simulation. Retain explicit beta overrides when a source lists only main-branch values. For example in 0.115.0 Fear is a Skill, Death March costs zero and Sow costs two. Check reworks, co-op restrictions, removals, renames and upgrades separately.
 
 ## Publishing changes

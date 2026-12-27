@@ -80,3 +80,22 @@ details{font-size:14px;color:var(--dim)}summary{cursor:pointer}
 @media(max-width:860px){main{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding-top:16px}.brand{flex:1}.bar{height:62px}.bar>.grow{display:none}.bar .hide-sm{display:none}aside{order:1}.compact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.compact .stats{flex:1;min-width:205px;margin:0}.compact .desktop{display:none}.compact .mobile{display:flex}.compact .profile{min-width:176px}.compact .heroicon{width:39px;height:39px}.compact .stat b{font-size:16px}.compact h2{font-size:18px}.compact .stat small{margin-bottom:2px}.compact .line,.compact .life{display:none}.compact .profile p{margin-top:1px}.mobile{display:flex}.result .details{padding-left:0}nav{margin-bottom:19px}nav button{flex:1}}
 @media(min-width:861px){.mobile{display:none}}
 @media(max-width:590px){main,.bar{width:93%}.brand{font-size:16px;gap:6px}.brand svg{width:29px}.bar button{font-size:13px;padding:9px}.bar button span{display:none}.drop{padding:18px 15px;min-height:122px}.drop .art{opacity:.24}.drop .picon{display:none}.heroes{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr}dialog{padding:17px}.card{padding:15px}.result{padding:14px}nav button{font-size:12px;padding:9px 7px 12px}nav svg{display:none}.head p{font-size:14px}.compact .stats{min-width:100%}.hide-sm{display:none}.compose .spread{flex-wrap:wrap}}
+
+.askbox{background:#182529;border-radius:14px;border:1px solid #34474a;padding:7px 10px;margin-bottom:15px}.askbox input{background:none;border:0;box-shadow:none;padding:7px;font-size:14px;flex:1}.askbox:focus-within{border-color:var(--mint)}
+.askbox .answer{padding:0 5px 8px;white-space:pre-wrap}.askbox button{background:#344936;color:var(--mint);border-color:#4b6951}
+#scanTools{flex-wrap:wrap;gap:6px;margin-top:16px;margin-bottom:0}#scanTools kbd{font-size:11px}
+.insight,.verdict{border-radius:13px;background:#20352c;padding:12px 15px;border:1px solid #486a51;overflow-wrap:anywhere}
+.insight p,.verdict p{margin:4px 0;font-size:14px;color:#c3d6ce}.verdict h2,.verdict small{color:var(--mint)}
+.scanSummary{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);align-items:center;gap:13px}.scanSummary .preview{height:auto;max-height:190px}
+#reviewCards{min-height:43px}#sceneType{max-width:54%}.readFields,.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.slots{margin-top:7px}.slot{display:flex;align-items:center;gap:6px}.slot span{width:38px;height:38px;flex:none;border-radius:9px;background-color:var(--dark);background-repeat:no-repeat}.slot input{padding:8px}
+#modelList progress{accent-color:var(--mint);display:block;width:100%;margin:12px 0}#modelList label{margin-top:12px}
+dialog .foot{position:sticky;bottom:-24px;background:#172126;flex-wrap:wrap;padding:13px 0 17px;margin:10px 0 -16px;border-top:1px solid var(--line)}
+dialog summary,summary{cursor:pointer;color:var(--dim);font-size:14px}dialog .row{gap:6px}dialog label.row input[type=checkbox]{flex:none;margin:3px}
+.spinner{display:inline-block;border:2px solid #365946;border-top-color:var(--mint);width:19px;height:19px;border-radius:50%;animation:spin 1s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:590px){.scanSummary{grid-template-columns:1fr}.scanSummary .preview{max-height:128px}#scanTools kbd{display:none}dialog .foot{bottom:-17px}.foot button{font-size:13px}.readFields{grid-template-columns:1fr 1fr}}
+
+.capture{background:#254230;border-color:#4c7656;color:var(--mint);padding:8px 14px}.capture:hover{background:#32543e}#scanTools{padding-bottom:2px}#scanTools .group{gap:6px}@media(max-width:595px){#scanTools [data-action=upload]{display:none}.capture{padding:8px 10px}}
+
+.deckpages{padding:14px 16px;border-radius:14px;background:#1e312b;border:1px solid #385848;gap:9px}.deckpages label:not(.row){display:flex;align-items:center;justify-content:space-between;gap:12px}.deckpages select{max-width:105px;padding:5px 8px}.deckpages .group{flex-wrap:wrap}#deepProgress:empty{display:none}#pageCount{font-size:16px}#reviewCards{overflow-wrap:anywhere}dialog details{overflow-wrap:anywhere}
+@media(max-width:575px){#scanTools{display:flex;justify-content:space-between;gap:8px}#scanTools>button{font-size:12px}#scanTools .group{flex:1;justify-content:flex-end}#scanTools button{white-space:nowrap}#scanTools>button svg{display:none}}
+

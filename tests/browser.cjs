@@ -23,6 +23,8 @@ async function main(){
   await p.route('**/*',async route=>{
    const req=route.request();assert.ok(req.url().startsWith(url));
    const file=req.url().slice(url.length);
+   if(file==='start-local')return route.fulfill({json:{ok:true,owned:false}});
+    if(file==='vision-models')return route.fulfill({json:{models:[]}});
    if(file==='updates')return route.fulfill({json:{manifest:{version:'0.1.0',patch:future,revision:1,packSha256:hash},latestBeta:future}});
    if(file==='update-pack')return route.fulfill({body:next,contentType:'application/json'});
    const contentType=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file===''?'text/html':file==='seed.ico'?'image/x-icon':'application/json';

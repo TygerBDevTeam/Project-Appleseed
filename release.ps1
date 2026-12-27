@@ -8,11 +8,13 @@ try {
     if (!$DataOnly) { & .\build.ps1 }
     if (!(Test-Path -LiteralPath $exe)) { throw 'Build the application before making a data-only release.' }
     & .\tests\host.ps1
-    & node --test tests/data.test.js tests/engine.test.js tests/vision.test.js
+    & node --test tests/data.test.js tests/engine.test.js tests/vision.test.js tests/icons.test.js tests/snapshot.test.js
     if ($LASTEXITCODE -ne 0) { throw 'Advisor or screenshot tests failed.' }
     if ($BrowserTest) {
         & node tests/browser.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Browser integration failed.' }
+        & node tests/screens.cjs
+        if ($LASTEXITCODE -ne 0) { throw 'Screenshot and run integration failed.' }
     }
     $data = Get-Content -LiteralPath 'data\pack.json' -Raw -Encoding UTF8 | ConvertFrom-Json
     $version = [System.Reflection.AssemblyName]::GetAssemblyName((Resolve-Path -LiteralPath $exe).Path).Version.ToString(3)
