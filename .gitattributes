@@ -1,0 +1,4 @@
+* text=auto eol=lf
+data/pack.json -text
+*.exe binary
+*.ico binary
