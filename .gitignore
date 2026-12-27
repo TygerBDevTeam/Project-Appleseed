@@ -1,0 +1,17 @@
+# Personal data, editor settings, local test outputs
+.local/
+scratch/
+node_modules/
+*.user
+*.pdb
+*.log
+*.tmp
+*.bak
+*.save
+*.run
+.vs/
+*.suo
+*.png
+*.jpg
+*.webp
+*.zip
